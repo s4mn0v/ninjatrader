@@ -162,7 +162,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		[Display(Name = "Extend Value Area Right", GroupName = "2. Display", Order = 3, Description = "Extends the VAH and VAL lines to the right edge of the chart.")]
 		public bool ExtendValueAreaRight { get; set; }
 
-		[Display(Name = "Show Labels", GroupName = "2. Display", Order = 4, Description = "Shows the POC/VAH/VAL prices, the total volume and the total delta.")]
+		[Display(Name = "Show Labels", GroupName = "2. Display", Order = 4, Description = "Shows the POC, VAH and VAL tags with their prices. The volume and delta header at the top is always shown.")]
 		public bool ShowLabels { get; set; }
 
 		[Display(Name = "Show Range Box", GroupName = "2. Display", Order = 5)]
@@ -601,24 +601,22 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 					DrawLabel(chartControl, "VAH " + masterInstrument.FormatPrice(vahPrice), vaLabelX, vahY, LabelAnchor.Centered, ValueAreaStroke.BrushDX);
 					DrawLabel(chartControl, "VAL " + masterInstrument.FormatPrice(valPrice), vaLabelX, valY, LabelAnchor.Centered, ValueAreaStroke.BrushDX);
 				}
-
-				float headerX = box.Left;
-				headerX += DrawLabel(chartControl, "Vol " + totalVolume.ToString("N0") + (usingTickData ? string.Empty : " (approx.)"),
-					headerX, box.Top, LabelAnchor.Above, textDeviceBrush.BrushDX) + 10f;
-
-				if (DeltaDisplay != ManualProfileDeltaMode.Off)
-				{
-					double	delta		= totalBuy - totalSell;
-					double	buyPercent	= totalVolume > 0 ? totalBuy / totalVolume * 100.0 : 50.0;
-					string	deltaText	= "Delta " + delta.ToString("+#,0;-#,0;0") + " (" + buyPercent.ToString("0") + "% buy)";
-					headerX += DrawLabel(chartControl, deltaText, headerX, box.Top, LabelAnchor.Above, GetDeltaTextBrush(delta >= 0)) + 10f;
-				}
-
-				if (status != null)
-					DrawLabel(chartControl, "- " + status, headerX, box.Top, LabelAnchor.Above, textDeviceBrush.BrushDX);
 			}
-			else if (status != null)
-				DrawLabel(chartControl, status, box.Left, box.Top, LabelAnchor.Above, textDeviceBrush.BrushDX);
+
+			float headerX = box.Left;
+			headerX += DrawLabel(chartControl, "Vol " + totalVolume.ToString("N0") + (usingTickData ? string.Empty : " (approx.)"),
+				headerX, box.Top, LabelAnchor.Above, textDeviceBrush.BrushDX) + 10f;
+
+			if (DeltaDisplay != ManualProfileDeltaMode.Off)
+			{
+				double	delta		= totalBuy - totalSell;
+				double	buyPercent	= totalVolume > 0 ? totalBuy / totalVolume * 100.0 : 50.0;
+				string	deltaText	= "Delta " + delta.ToString("+#,0;-#,0;0") + " (" + buyPercent.ToString("0") + "% buy)";
+				headerX += DrawLabel(chartControl, deltaText, headerX, box.Top, LabelAnchor.Above, GetDeltaTextBrush(delta >= 0)) + 10f;
+			}
+
+			if (status != null)
+				DrawLabel(chartControl, "- " + status, headerX, box.Top, LabelAnchor.Above, textDeviceBrush.BrushDX);
 
 			DrawToggleButton(box);
 		}
