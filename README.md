@@ -46,7 +46,7 @@ Manual: [CumulativeVolumeDelta.md](CumulativeVolumeDelta.md)
 
 Draws one bubble for each large aggressive trade. The bubble size shows the number of contracts. Use it to see where big orders hit the market.
 
-[CAPTURA DEL INDICADOR DEEP CHART BUBBLES]
+<img width="1000" height="637" alt="image" src="https://github.com/user-attachments/assets/862071ba-773b-45e7-ae3b-348ac5073a7e" />
 
 Manual: [DeepChartBubbles.md](DeepChartBubbles.md)
 
@@ -62,7 +62,7 @@ Manual: [LiquidityZones.md](LiquidityZones.md)
 
 Shows volume by price between two clicks. It marks POC, VAH and VAL. You can show a delta column or split bars. The BOX button hides the empty frame. Use it on yesterday's session or on any range you pick.
 
-[CAPTURA DEL PERFIL DE VOLUMEN MANUAL]
+<img width="468" height="495" alt="image" src="https://github.com/user-attachments/assets/bac623b0-f889-4b57-8561-e5ebbb90d8ab" />
 
 Manual: [ManualVolumeProfile.md](ManualVolumeProfile.md)
 
