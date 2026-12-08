@@ -162,6 +162,14 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			return Math.Abs(Round(EntryAnchor.Price) - Round(RiskAnchor.Price)) * m.PointValue;
 		}
 
+		// total dollars (qty x per-contract value) from entry to linePrice
+		private string MoneyText(double linePrice)
+		{
+			int qty				= GetOrderQuantity();
+			double perContract	= Math.Abs(Round(linePrice) - Round(EntryAnchor.Price)) * Master.PointValue;
+			return "$" + (qty * perContract).ToString("#,0.##");
+		}
+
 		// Contratos para no superar la perdida maxima (StopLoss)
 		private double GetContracts()
 		{
@@ -341,7 +349,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 
 		#region Texto
 
-		private void DrawLabel(string text, double y, Stroke stroke, ChartControl chartControl, ChartPanel chartPanel, double leftX, double rightX)
+		private void DrawLabel(string text, double y, Stroke stroke, ChartControl chartControl, ChartPanel chartPanel, double leftX, double rightX, int lineOffset = 0)
 		{
 			if (TextAlignment == TextLocation.Off || string.IsNullOrEmpty(text))
 				return;
@@ -374,7 +382,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 							break;
 					}
 
-					RenderTarget.DrawTextLayout(new SharpDX.Vector2((float)x, (float)y), layout, stroke.BrushDX, SharpDX.Direct2D1.DrawTextOptions.NoSnap);
+					RenderTarget.DrawTextLayout(new SharpDX.Vector2((float)x, (float)(y + lineOffset * layout.Metrics.Height)), layout, stroke.BrushDX, SharpDX.Direct2D1.DrawTextOptions.NoSnap);
 				}
 			}
 		}
@@ -714,7 +722,6 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			// target
 			brush = IsInHitTest ? chartControl.SelectionBrush : TargetLineStroke.BrushDX;
 			RenderTarget.DrawLine(new SharpDX.Vector2((float)lineStartX, (float)targetY), new SharpDX.Vector2((float)lineEndX, (float)targetY), brush, TargetLineStroke.Width, TargetLineStroke.StrokeStyle);
-			DrawLabel(TargetText(Ratio), targetY, TargetLineStroke, chartControl, chartPanel, textLeftX, textRightX);
 
 			// parciales 1:1, 1:2 ... hasta el ultimo entero antes del target
 			if (ShowPartials && Ratio > 1)
@@ -737,12 +744,15 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			// entry
 			brush = IsInHitTest ? chartControl.SelectionBrush : EntryLineStroke.BrushDX;
 			RenderTarget.DrawLine(new SharpDX.Vector2((float)lineStartX, (float)entryY), new SharpDX.Vector2((float)lineEndX, (float)entryY), brush, EntryLineStroke.Width, EntryLineStroke.StrokeStyle);
-			DrawLabel("ENTRY", entryY, EntryLineStroke, chartControl, chartPanel, textLeftX, textRightX);
 
 			// stop
 			brush = IsInHitTest ? chartControl.SelectionBrush : StopLineStroke.BrushDX;
 			RenderTarget.DrawLine(new SharpDX.Vector2((float)lineStartX, (float)stopY), new SharpDX.Vector2((float)lineEndX, (float)stopY), brush, StopLineStroke.Width, StopLineStroke.StrokeStyle);
-			DrawLabel(StopText(), stopY, StopLineStroke, chartControl, chartPanel, textLeftX, textRightX);
+
+			// money entry -> extreme lines: above the top line, below the bottom line
+			bool targetOnTop = targetY < stopY;
+			DrawLabel(MoneyText(targetOnTop ? RewardAnchor.Price : RiskAnchor.Price), Math.Min(targetY, stopY), targetOnTop ? TargetLineStroke : StopLineStroke, chartControl, chartPanel, textLeftX, textRightX, -1);
+			DrawLabel(MoneyText(targetOnTop ? RiskAnchor.Price : RewardAnchor.Price), Math.Max(targetY, stopY), targetOnTop ? StopLineStroke : TargetLineStroke, chartControl, chartPanel, textLeftX, textRightX);
 
 			if (quantityDirty)
 			{
