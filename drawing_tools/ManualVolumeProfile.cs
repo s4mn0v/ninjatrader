@@ -106,8 +106,8 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		private readonly DeviceBrush			textDeviceBrush			= new();
 		private readonly DeviceBrush			buyTextDeviceBrush		= new();
 		private readonly DeviceBrush			sellTextDeviceBrush		= new();
-		private Color?							buyTextColor;
-		private Color?							sellTextColor;
+		private readonly DeviceBrush			deltaColumnBuyDeviceBrush	= new();
+		private readonly DeviceBrush			deltaColumnSellDeviceBrush	= new();
 
 		public override IEnumerable<ChartAnchor> Anchors => new[] { StartAnchor, EndAnchor };
 
@@ -192,7 +192,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		}
 
 		[XmlIgnore]
-		[Display(Name = "Buy Volume", GroupName = "3. Colors", Order = 3)]
+		[Display(Name = "Buy Volume", GroupName = "3. Colors", Order = 3, Description = "SplitBars histogram only.")]
 		public Brush BuyBrush { get; set; }
 		[Browsable(false)]
 		public string BuyBrushSerialize
@@ -202,7 +202,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		}
 
 		[XmlIgnore]
-		[Display(Name = "Sell Volume", GroupName = "3. Colors", Order = 4)]
+		[Display(Name = "Sell Volume", GroupName = "3. Colors", Order = 4, Description = "SplitBars histogram only.")]
 		public Brush SellBrush { get; set; }
 		[Browsable(false)]
 		public string SellBrushSerialize
@@ -211,13 +211,53 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			set => SellBrush = Serialize.StringToBrush(value);
 		}
 
-		[Display(Name = "POC Line", GroupName = "3. Colors", Order = 5)]
+		[XmlIgnore]
+		[Display(Name = "Delta Column Buy", GroupName = "3. Colors", Order = 5, Description = "DeltaColumn bars where buyers were stronger.")]
+		public Brush DeltaColumnBuyBrush { get; set; }
+		[Browsable(false)]
+		public string DeltaColumnBuyBrushSerialize
+		{
+			get => Serialize.BrushToString(DeltaColumnBuyBrush);
+			set => DeltaColumnBuyBrush = Serialize.StringToBrush(value);
+		}
+
+		[XmlIgnore]
+		[Display(Name = "Delta Column Sell", GroupName = "3. Colors", Order = 6, Description = "DeltaColumn bars where sellers were stronger.")]
+		public Brush DeltaColumnSellBrush { get; set; }
+		[Browsable(false)]
+		public string DeltaColumnSellBrushSerialize
+		{
+			get => Serialize.BrushToString(DeltaColumnSellBrush);
+			set => DeltaColumnSellBrush = Serialize.StringToBrush(value);
+		}
+
+		[XmlIgnore]
+		[Display(Name = "Delta Label Buy", GroupName = "3. Colors", Order = 7, Description = "Delta figure in the top header when buyers were stronger.")]
+		public Brush DeltaTextBuyBrush { get; set; }
+		[Browsable(false)]
+		public string DeltaTextBuyBrushSerialize
+		{
+			get => Serialize.BrushToString(DeltaTextBuyBrush);
+			set => DeltaTextBuyBrush = Serialize.StringToBrush(value);
+		}
+
+		[XmlIgnore]
+		[Display(Name = "Delta Label Sell", GroupName = "3. Colors", Order = 8, Description = "Delta figure in the top header when sellers were stronger.")]
+		public Brush DeltaTextSellBrush { get; set; }
+		[Browsable(false)]
+		public string DeltaTextSellBrushSerialize
+		{
+			get => Serialize.BrushToString(DeltaTextSellBrush);
+			set => DeltaTextSellBrush = Serialize.StringToBrush(value);
+		}
+
+		[Display(Name = "POC Line", GroupName = "3. Colors", Order = 9)]
 		public Stroke PocStroke { get; set; }
 
-		[Display(Name = "Value Area Lines", GroupName = "3. Colors", Order = 6)]
+		[Display(Name = "Value Area Lines", GroupName = "3. Colors", Order = 10)]
 		public Stroke ValueAreaStroke { get; set; }
 
-		[Display(Name = "Range Box", GroupName = "3. Colors", Order = 7)]
+		[Display(Name = "Range Box", GroupName = "3. Colors", Order = 11)]
 		public Stroke RangeBoxStroke { get; set; }
 
 		#endregion
@@ -246,6 +286,8 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				textDeviceBrush.RenderTarget		= null;
 				buyTextDeviceBrush.RenderTarget		= null;
 				sellTextDeviceBrush.RenderTarget	= null;
+				deltaColumnBuyDeviceBrush.RenderTarget	= null;
+				deltaColumnSellDeviceBrush.RenderTarget	= null;
 			}
 			catch { }
 			finally
@@ -507,6 +549,14 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			buyDeviceBrush.Brush				= BuyBrush;
 			sellDeviceBrush.RenderTarget		= RenderTarget;
 			sellDeviceBrush.Brush				= SellBrush;
+			deltaColumnBuyDeviceBrush.RenderTarget	= RenderTarget;
+			deltaColumnBuyDeviceBrush.Brush			= DeltaColumnBuyBrush;
+			deltaColumnSellDeviceBrush.RenderTarget	= RenderTarget;
+			deltaColumnSellDeviceBrush.Brush		= DeltaColumnSellBrush;
+			buyTextDeviceBrush.RenderTarget		= RenderTarget;
+			buyTextDeviceBrush.Brush			= DeltaTextBuyBrush;
+			sellTextDeviceBrush.RenderTarget	= RenderTarget;
+			sellTextDeviceBrush.Brush			= DeltaTextSellBrush;
 
 			// --- histogram (+ optional net delta column on the right side of the range) ---
 			bool	splitBars		= DeltaDisplay == ManualProfileDeltaMode.SplitBars;
@@ -560,7 +610,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 					if (delta != 0)
 					{
 						float deltaWidth = (float)(Math.Abs(delta) / maxAbsRowDelta * columnHalfWidth);
-						SharpDX.Direct2D1.Brush deltaFill = delta > 0 ? buyDeviceBrush.BrushDX : sellDeviceBrush.BrushDX;
+						SharpDX.Direct2D1.Brush deltaFill = delta > 0 ? deltaColumnBuyDeviceBrush.BrushDX : deltaColumnSellDeviceBrush.BrushDX;
 						if (deltaFill != null)
 							RenderTarget.FillRectangle(new SharpDX.RectangleF(delta > 0 ? columnCenterX : columnCenterX - deltaWidth, rowTop, Math.Max(deltaWidth, 1f), height), deltaFill);
 					}
@@ -612,7 +662,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				double	delta		= totalBuy - totalSell;
 				double	buyPercent	= totalVolume > 0 ? totalBuy / totalVolume * 100.0 : 50.0;
 				string	deltaText	= "Delta " + delta.ToString("+#,0;-#,0;0") + " (" + buyPercent.ToString("0") + "% buy)";
-				headerX += DrawLabel(chartControl, deltaText, headerX, box.Top, LabelAnchor.Above, GetDeltaTextBrush(delta >= 0)) + 10f;
+				headerX += DrawLabel(chartControl, deltaText, headerX, box.Top, LabelAnchor.Above, delta >= 0 ? buyTextDeviceBrush.BrushDX : sellTextDeviceBrush.BrushDX) + 10f;
 			}
 
 			if (status != null)
@@ -652,30 +702,6 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		private static bool RectContains(SharpDX.RectangleF rect, Point point)
 		{
 			return point.X >= rect.Left && point.X <= rect.Right && point.Y >= rect.Top && point.Y <= rect.Bottom;
-		}
-
-		/// <summary>
-		/// A fully opaque version of the Buy/Sell color for text, so the delta figure stays readable
-		/// even though the histogram colors are semi-transparent. Only rebuilt when the color changes.
-		/// </summary>
-		private SharpDX.Direct2D1.Brush GetDeltaTextBrush(bool buyersStronger)
-		{
-			Brush	source		= buyersStronger ? BuyBrush : SellBrush;
-			Color	fallback	= buyersStronger ? Colors.LimeGreen : Colors.Tomato;
-			Color	opaque		= source is SolidColorBrush solid ? Color.FromRgb(solid.Color.R, solid.Color.G, solid.Color.B) : fallback;
-
-			DeviceBrush target = buyersStronger ? buyTextDeviceBrush : sellTextDeviceBrush;
-			if (buyersStronger ? buyTextColor != opaque : sellTextColor != opaque)
-			{
-				target.Brush = new SolidColorBrush(opaque);
-				if (buyersStronger)
-					buyTextColor = opaque;
-				else
-					sellTextColor = opaque;
-			}
-
-			target.RenderTarget = RenderTarget;
-			return target.BrushDX;
 		}
 
 		private enum LabelAnchor { Centered, Above }
@@ -1220,7 +1246,11 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				ValueAreaBrush	= new SolidColorBrush(Color.FromArgb(120, Colors.SteelBlue.R, Colors.SteelBlue.G, Colors.SteelBlue.B));
 				BuyBrush		= new SolidColorBrush(Color.FromArgb(150, 38, 166, 91));
 				SellBrush		= new SolidColorBrush(Color.FromArgb(150, 220, 53, 69));
-				PocStroke		= new Stroke(Brushes.Gold,      DashStyleHelper.Solid, 2f);
+				DeltaColumnBuyBrush		= new SolidColorBrush(Color.FromArgb(150, 38, 166, 91));
+				DeltaColumnSellBrush	= new SolidColorBrush(Color.FromArgb(150, 220, 53, 69));
+				DeltaTextBuyBrush		= new SolidColorBrush(Color.FromRgb(38, 166, 91));
+				DeltaTextSellBrush		= new SolidColorBrush(Color.FromRgb(220, 53, 69));
+				PocStroke	= new Stroke(Brushes.Gold,      DashStyleHelper.Solid, 2f);
 				ValueAreaStroke	= new Stroke(Brushes.SteelBlue, DashStyleHelper.Dash,  1f);
 				RangeBoxStroke	= new Stroke(Brushes.DarkGray,  DashStyleHelper.Dot,   1f, 60);
 			}
